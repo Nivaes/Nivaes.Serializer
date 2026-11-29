@@ -20,7 +20,7 @@ jobs:
   publish_nuget:
     name: Publish packages to NuGet.org
     needs: build_release
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     environment: production
     permissions:
       contents: read
