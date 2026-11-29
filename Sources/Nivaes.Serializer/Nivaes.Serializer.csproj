@@ -26,25 +26,15 @@
 	<ItemGroup>
 		<None Include="Images\icon.png" Pack="true" PackagePath="\" />
 		<None Include="Docs\Readme.md" Pack="true" PackagePath="\" />
-		<None Include="Pack\Nivaes.Serializer.props"
-			  Pack="true"
-			  PackagePath="buildTransitive\" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Nivaes.Serializer.SourceGenerator\Nivaes.Serializer.SourceGenerator.csproj"  
-						  OutputItemType="Analyzer"
-						  ReferenceOutputAssembly="false"
-						  PrivateAssets="all" />
+		<ProjectReference Include="..\Nivaes.Serializer.SourceGenerator\Nivaes.Serializer.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
 	</ItemGroup>
 
 	<Target Name="IncludeSourceGenerator" BeforeTargets="_GetPackageFiles">
 		<ItemGroup>
-			<None 
-				Include="$(MSBuildThisFileDirectory)..\Nivaes.Serializer.SourceGenerator\bin\$(Configuration)\netstandard2.0\Nivaes.Serializer.SourceGenerator.dll" 
-				Pack="true" 
-				PackagePath="analyzers/dotnet/cs/" 
-				Visible="false" />
+			<None Include="$(MSBuildThisFileDirectory)..\Nivaes.Serializer.SourceGenerator\bin\$(Configuration)\netstandard2.0\Nivaes.Serializer.SourceGenerator.dll" Pack="true" PackagePath="analyzers/dotnet/cs/" Visible="false" />
 		</ItemGroup>
 	</Target>
 
