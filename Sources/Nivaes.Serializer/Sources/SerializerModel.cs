@@ -5,11 +5,6 @@ namespace Nivaes.Serializer;
 
 public static partial class SerializerModel
 {
-    //public static ReadOnlySpan<byte> Serialize(in object model)
-    //{
-    //    throw new NotSupportedException("This method should be intercepted.");
-    //}
-
     public static ReadOnlySpan<byte> Serialize<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(in T model)
     {
         throw new NotSupportedException("This method should be intercepted.");
@@ -36,11 +31,6 @@ public static partial class SerializerModel
     {
         return SerializersCollections.Serialize(type, in value);
     }
-
-    //public static object? Deserialize(ReadOnlySpan<byte> buffer)
-    //{
-    //    throw new NotSupportedException("This method should be intercepted.");
-    //}
 
     public static T? Deserialize<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>()
     {
@@ -103,6 +93,11 @@ public static partial class SerializerModel
     }
 
     public static uint GetIdClass<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>()
+    {
+        throw new NotSupportedException("This method should be intercepted.");
+    }
+
+    public static uint GetIdClass(Type type)
     {
         throw new NotSupportedException("This method should be intercepted.");
     }
