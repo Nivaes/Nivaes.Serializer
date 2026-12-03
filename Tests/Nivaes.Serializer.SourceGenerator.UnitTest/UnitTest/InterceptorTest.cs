@@ -38,6 +38,8 @@ public class Interceptor
 
                 var cache = SerializerModel.Serialize(model);
                 var copyModel = SerializerModel.Deserialize<SimpleModel>(cache);
+                _ = SerializerModel.GetIdClass<SimpleModel>();
+                _ = SerializerModel.GetIdClass(typeof(SimpleModel));
             }
         }
         ";
@@ -66,7 +68,8 @@ public class Interceptor
             new ISourceGenerator[]
             {
                 new SerializerPackerGenerator().AsSourceGenerator(),
-                new SerializerInterceptorGenerator().AsSourceGenerator()
+                new SerializerInterceptorGenerator().AsSourceGenerator(),
+                new GetIdClassInterceptorGenerator().AsSourceGenerator()
             },
             parseOptions: parseOptions);
 
@@ -86,6 +89,15 @@ public class Interceptor
         var generatedSources = runResult.Results
             .SelectMany(x => x.GeneratedSources)
             .ToArray();
+
+        var idClassInterceptors = generatedSources
+            .Single(x => x.HintName == "GetIdClassInterceptors.g.cs")
+            .SourceText
+            .ToString();
+        idClassInterceptors.ShouldContain("GetIdClass_0");
+        idClassInterceptors.ShouldContain("GetIdClass_1");
+        idClassInterceptors.ShouldContain(
+            "internal static uint GetIdClass_1(global::System.Type type)");
 
         foreach (var generated in generatedSources)
         {

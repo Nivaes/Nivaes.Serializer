@@ -15,6 +15,10 @@ public class SimplePackUnitTest
         public required string String2 { get; set; }
     }
 
+    public class GenericModel<T>
+    {
+    }
+
     public class SimpleModelTestSerializer : ISerializer<SimpleModel>
     {
         void ISerializer<SimpleModel>.Serialize(scoped in SimpleModel value, ref PackerWriter writer)
@@ -151,6 +155,34 @@ public class SimplePackUnitTest
     public void SerializerCollectionsTest()
     {
         var idClass = SerializerModel.GetIdClass<SimpleModel>();
+
+        SerializerModel.Register<SimpleModel, SimpleModelTestSerializer, SimpleModelTestDeserializer>(idClass);
+
+        var model = new SimpleModel()
+        {
+            String1 = "String1",
+            String2 = "String2",
+        };
+        object objectModel = model;
+
+        var cache = SerializerModel.Serialize(idClass, objectModel);
+        cache.ToArray().ShouldNotBeNull().ShouldNotBeEmpty();
+
+        _output.WriteLine(
+            string.Join(" ", cache.ToArray().Select((b, i) => $"{i}:{b}"))
+        );
+
+        var copyModel = (SimpleModel?)SerializerModel.Deserialize(idClass, cache);
+
+        copyModel.ShouldNotBeNull();
+        copyModel.String1.ShouldBe(model.String1);
+        copyModel.String2.ShouldBe(model.String2);
+    }
+
+    [Fact]
+    public void SerializerCollectionsTypeTest()
+    {
+        var idClass = SerializerModel.GetIdClass(typeof(SimpleModel));
 
         SerializerModel.Register<SimpleModel, SimpleModelTestSerializer, SimpleModelTestDeserializer>(idClass);
 

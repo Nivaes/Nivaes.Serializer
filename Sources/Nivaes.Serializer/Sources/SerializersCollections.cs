@@ -16,6 +16,8 @@ internal static class SerializersCollections
 
     private static readonly Dictionary<uint, DeserializeDelegate> IdTypeDeserializers = new();
 
+    private static readonly Dictionary<Type, uint> TypeIdClasses = new();
+
     public static int IdClass<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>()
     {
         return 0;
@@ -36,15 +38,19 @@ internal static class SerializersCollections
 
             TypeDeserializers.TryAdd(typeof(T), Deserialize<T, TDeserializer>);
             IdTypeDeserializers.TryAdd(idClass, Deserialize<T, TDeserializer>);
+
+            TypeIdClasses.TryAdd(typeof(T), idClass);
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static byte[] Serialize<T, TSerializer>(in object value)
          where TSerializer : ISerializer<T>, new()
     {
         return SerializerModel.Serialize<T, TSerializer>((T)value).ToArray();
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object? Deserialize<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T,
         TDeserializer>(ReadOnlySpan<byte> buffer)
@@ -64,6 +70,7 @@ internal static class SerializersCollections
         throw new Exception($"Type {idType} not registered.");
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static ReadOnlySpan<byte> Serialize(Type type, in object value)
     {
         if (SerializersCollections.TypeSerializers.TryGetValue(type, out var serializer))
@@ -74,6 +81,7 @@ internal static class SerializersCollections
         throw new Exception($"Type {type.FullName!} not registered.");
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static object? Deserialize(uint idType, ReadOnlySpan<byte> buffer)
     {
         if (SerializersCollections.IdTypeDeserializers.TryGetValue(idType, out var serializer))
@@ -84,11 +92,23 @@ internal static class SerializersCollections
         throw new Exception($"Type {idType} not registered.");
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static object? Deserialize(Type type, ReadOnlySpan<byte> buffer)
     {
         if (SerializersCollections.TypeDeserializers.TryGetValue(type, out var serializer))
         {
             return serializer(buffer);
+        }
+
+        throw new Exception($"Type {type.FullName!} not registered.");
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal  static uint GetIdClass(Type type)
+    {
+        if (SerializersCollections.TypeIdClasses.TryGetValue(type, out var idClass))
+        {
+            return (uint)idClass;
         }
 
         throw new Exception($"Type {type.FullName!} not registered.");

@@ -13,15 +13,18 @@ public sealed class GetIdClassInterceptorGenerator : IIncrementalGenerator
         public int Version { get; }
         public string LocationData { get; }
         public uint IdClass { get; }
+        public string Parameters { get; }
 
         public InterceptInfo(
             int version,
             string locationData,
-            uint idClass)
+            uint idClass,
+            string parameters)
         {
             Version = version;
             LocationData = locationData;
             IdClass = idClass;
+            Parameters = parameters;
         }
     }
 
@@ -49,12 +52,34 @@ public sealed class GetIdClassInterceptorGenerator : IIncrementalGenerator
 
                     if (method.Name != "GetIdClass" ||
                         method.ContainingType.ToDisplayString() !=
-                        "Nivaes.Serializer.SerializerModel" ||
-                        method.Arity != 1 ||
-                        method.TypeArguments[0] is not INamedTypeSymbol model)
+                        "Nivaes.Serializer.SerializerModel")
                     {
                         return null;
                     }
+
+                    INamedTypeSymbol? model = null;
+
+                    if (method.Arity == 1 &&
+                        method.TypeArguments[0] is INamedTypeSymbol genericModel)
+                    {
+                        model = genericModel;
+                    }
+                    else if (method.Arity == 0 &&
+                             method.Parameters.Length == 1 &&
+                             method.Parameters[0].Type.ToDisplayString() ==
+                             "System.Type" &&
+                             invocation.ArgumentList.Arguments.Count == 1 &&
+                             invocation.ArgumentList.Arguments[0].Expression is
+                             TypeOfExpressionSyntax typeOfExpression &&
+                             ctx.SemanticModel.GetTypeInfo(
+                                 typeOfExpression.Type,
+                                 cancellationToken).Type is INamedTypeSymbol typeModel)
+                    {
+                        model = typeModel;
+                    }
+
+                    if (model is null)
+                        return null;
 
                     var location = ctx.SemanticModel.GetInterceptableLocation(
                         invocation,
@@ -66,7 +91,11 @@ public sealed class GetIdClassInterceptorGenerator : IIncrementalGenerator
                     return new InterceptInfo(
                         location.Version,
                         location.Data,
-                        SourceGenerationHelper.GetIdClass(model));
+                        SourceGenerationHelper.GetIdClass(model),
+                        string.Join(
+                            ", ",
+                            method.Parameters.Select(parameter =>
+                                $"{parameter.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)} {parameter.Name}")));
                 })
             .Where(static call => call is not null)
             .Collect();
@@ -100,7 +129,7 @@ public sealed class GetIdClassInterceptorGenerator : IIncrementalGenerator
                 source.AppendLine(
                     $"        [global::System.Runtime.CompilerServices.InterceptsLocation({item.Version}, {locationData})]");
                 source.AppendLine(
-                    $"        internal static uint GetIdClass_{index}()");
+                    $"        internal static uint GetIdClass_{index}({item.Parameters})");
                 source.AppendLine("        {");
                 source.AppendLine($"            return {item.IdClass}u;");
                 source.AppendLine("        }");

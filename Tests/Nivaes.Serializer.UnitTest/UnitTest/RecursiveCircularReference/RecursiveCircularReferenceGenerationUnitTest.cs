@@ -206,4 +206,79 @@ public class RecursiveCircularReferenceGenerationUnitTest
         copyModel.String1.ShouldBe(model.String1);
         copyModel.String2.ShouldBe(model.String2);
     }
+
+    [Fact]
+    public void SerializerCollectionsTypeTest()
+    {
+        var idClass = SerializerModel.GetIdClass(typeof(ReferenceModel));
+
+        SerializerModel.Register<ReferenceModel>();
+
+        var model = new ReferenceModel
+        {
+            String1 = "test1",
+            String2 = "test2",
+            Reference1 = new ReferenceModel
+            {
+                String1 = "test3",
+                String2 = "test4",
+                Reference1 = null!
+            }
+        };
+        model.Reference1.Reference1 = model;
+
+        object objectModel = model;
+
+        var cache = SerializerModel.Serialize(idClass, objectModel);
+        cache.ToArray().ShouldNotBeNull().ShouldNotBeEmpty();
+
+        _output.WriteLine(
+            string.Join(" ", cache.ToArray().Select((b, i) => $"{i}:{b}"))
+        );
+
+        var copyModel = (ReferenceModel?)SerializerModel.Deserialize(idClass, cache);
+
+        copyModel.ShouldNotBeNull();
+        copyModel.String1.ShouldBe(model.String1);
+        copyModel.String2.ShouldBe(model.String2);
+    }
+
+    [Fact]
+    public void SerializerCollectionsType2Test()
+    {
+        SerializerModel.Register<ReferenceModel>();
+
+
+        var type = typeof(ReferenceModel);
+
+        var idClass = SerializerModel.GetIdClass(type);
+
+        var model = new ReferenceModel
+        {
+            String1 = "test1",
+            String2 = "test2",
+            Reference1 = new ReferenceModel
+            {
+                String1 = "test3",
+                String2 = "test4",
+                Reference1 = null!
+            }
+        };
+        model.Reference1.Reference1 = model;
+
+        object objectModel = model;
+
+        var cache = SerializerModel.Serialize(idClass, objectModel);
+        cache.ToArray().ShouldNotBeNull().ShouldNotBeEmpty();
+
+        _output.WriteLine(
+            string.Join(" ", cache.ToArray().Select((b, i) => $"{i}:{b}"))
+        );
+
+        var copyModel = SerializerModel.Deserialize<ReferenceModel>(cache);
+
+        copyModel.ShouldNotBeNull();
+        copyModel.String1.ShouldBe(model.String1);
+        copyModel.String2.ShouldBe(model.String2);
+    }
 }

@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Nivaes.Serializer;
 
@@ -99,6 +100,6 @@ public static partial class SerializerModel
 
     public static uint GetIdClass(Type type)
     {
-        throw new NotSupportedException("This method should be intercepted.");
+        return SerializersCollections.GetIdClass(type);
     }
 }

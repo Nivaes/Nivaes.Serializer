@@ -55,7 +55,7 @@ ReadOnlySpan<byte> data = SerializerModel.Serialize(id, value);
 Person? copy = (Person?)SerializerModel.Deserialize(id, data);
 ```
 
-También puedes despachar por tipo en tiempo de ejecución usando `SerializerModel.Serialize(typeof(Person), value)` y `SerializerModel.Deserialize(typeof(Person), data)`. Para esta opción, el modelo también debe estar registrado. `GetIdClass<T>()` produce el identificador asociado al tipo en la compilación; úsalo para obtenerlo en lugar de definirlo manualmente.
+También puedes despachar por tipo en tiempo de ejecución usando `SerializerModel.Serialize(typeof(Person), value)` y `SerializerModel.Deserialize(typeof(Person), data)`. Para esta opción, el modelo también debe estar registrado. `GetIdClass<T>()` produce el identificador asociado al tipo en la compilación; `GetIdClass(Type)` también acepta una variable de tipo `Type` y devuelve el identificador correspondiente a su tipo en tiempo de ejecución.
 
 ## Selección de propiedades
 

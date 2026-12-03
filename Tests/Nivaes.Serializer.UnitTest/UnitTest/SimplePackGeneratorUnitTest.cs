@@ -176,4 +176,61 @@ public class SimplePackGeneratorUnitTest
         copyModel.String1.ShouldBe(model.String1);
         copyModel.String2.ShouldBe(model.String2);
     }
+
+    [Fact]
+    public void SerializerCollectionsTypeTest()
+    {
+        var idClass = SerializerModel.GetIdClass(typeof(SimpleModel));
+
+        SerializerModel.Register<SimpleModel>();
+
+        var model = new SimpleModel()
+        {
+            String1 = "String1",
+            String2 = "String2",
+        };
+        object objectModel = model;
+
+        var cache = SerializerModel.Serialize(idClass, objectModel);
+        cache.ToArray().ShouldNotBeNull().ShouldNotBeEmpty();
+
+        _output.WriteLine(
+            string.Join(" ", cache.ToArray().Select((b, i) => $"{i}:{b}"))
+        );
+
+        var copyModel = (SimpleModel?)SerializerModel.Deserialize(idClass, cache);
+
+        copyModel.ShouldNotBeNull();
+        copyModel.String1.ShouldBe(model.String1);
+        copyModel.String2.ShouldBe(model.String2);
+    }
+
+    [Fact]
+    public void SerializerCollectionsType2Test()
+    {
+        SerializerModel.Register<SimpleModel>();
+        Type type = typeof(SimpleModel);
+
+        var idClass = SerializerModel.GetIdClass(type);
+
+        var model = new SimpleModel()
+        {
+            String1 = "String1",
+            String2 = "String2",
+        };
+        object objectModel = model;
+
+        var cache = SerializerModel.Serialize(idClass, objectModel);
+        cache.ToArray().ShouldNotBeNull().ShouldNotBeEmpty();
+
+        _output.WriteLine(
+            string.Join(" ", cache.ToArray().Select((b, i) => $"{i}:{b}"))
+        );
+
+        var copyModel = (SimpleModel?)SerializerModel.Deserialize(idClass, cache);
+
+        copyModel.ShouldNotBeNull();
+        copyModel.String1.ShouldBe(model.String1);
+        copyModel.String2.ShouldBe(model.String2);
+    }
 }
